@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Baby Boss — Concours</title>
+<style>
+:root{--wine:#701d3a;--gold:#e9bd63;--bg:#fffaf5;--ink:#28232a;--muted:#756c70}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif}
+header{background:linear-gradient(135deg,#431327,var(--wine));color:white;text-align:center;padding:27px 14px}
+header h1{margin:0;font-size:32px;letter-spacing:3px}header p{margin:8px 0 0;color:#f5e6eb}
+main{max-width:1050px;margin:auto;padding:16px}.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0 20px}
+button{border:0;border-radius:10px;padding:12px 15px;font-weight:700;cursor:pointer}.tab{background:#f0e2e7;color:var(--wine)}.tab.active,.primary{background:var(--wine);color:white}
+.gold{background:var(--gold);color:#3c290d}.muted{color:var(--muted);font-size:13px;line-height:1.5}
+.notice{background:#fff0d1;border-left:4px solid var(--gold);border-radius:9px;padding:12px;line-height:1.5;font-size:14px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card,.panel{background:white;border:1px solid #eee4e7;border-radius:16px;overflow:hidden;box-shadow:0 5px 18px #3513210d}
+.card img{width:100%;height:235px;object-fit:cover;background:#f1e8eb}.info{padding:14px}.info h3{margin:0 0 5px;color:var(--wine)}
+.score{font-weight:800;color:var(--wine);background:#fff2d8;border-radius:20px;padding:8px 12px;display:inline-block;margin:10px 0}
+.vote{width:100%;background:var(--gold);color:#392609}.panel{padding:18px;max-width:680px;margin:0 auto 18px}
+label{display:block;font-weight:700;margin:13px 0 6px}input,select{width:100%;padding:12px;border:1px solid #d9cbd0;border-radius:9px;font-size:16px;background:white}
+.row{display:flex;gap:9px;flex-wrap:wrap}.row button{flex:1}.hidden{display:none!important}
+.preview{display:none;width:100%;max-height:220px;object-fit:contain;margin-top:10px;border-radius:10px}
+.empty{text-align:center;color:var(--muted);padding:30px}.adminline{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid #eee;padding:10px 0}
+.adminline img{width:55px;height:55px;object-fit:cover;border-radius:8px}footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+.modal{position:fixed;inset:0;background:#180b12aa;display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.modalbox{background:white;border-radius:16px;padding:20px;max-width:420px;width:100%}.modalbox h3{color:var(--wine);margin-top:0}
+.small{font-size:12px}.danger{background:#f7e4e5;color:#8b1d2c}
+</style></head>
+<body>
+<header><h1>BABY BOSS</h1><p>Le concours des petits champions</p></header>
+<main>
+<nav class="tabs">
+<button class="tab active" id="tabGirls" onclick="showCategory('Fille')">👧 Filles</button>
+<button class="tab" id="tabBoys" onclick="showCategory('Garçon')">👦 Garçons</button>
+<button class="tab" id="tabAdmin" onclick="showAdmin()">Espace administrateur</button>
+</nav>
+<section id="public">
+<div class="notice"><b>Comment voter ?</b> Un vote coûte <b>500 FCFA</b>. Aucun compte à créer. Le point est ajouté uniquement après confirmation réelle du paiement par le prestataire.</div>
+<h2 id="catTitle">Catégorie Filles</h2><div class="grid" id="cards"></div>
+</section>
+<section id="admin" class="hidden">
+<div id="login" class="panel">
+<h2>Accès administrateur</h2><p class="muted">Espace réservé à l'organisateur. Dans cette version de démonstration, le code local initial est <b>2468</b>. Change-le dans le fichier avant diffusion. Ce code local ne sécurise pas un site publié.</p>
+<label>Code administrateur</label><input id="pin" type="password" inputmode="numeric" placeholder="Code d'accès">
+<button class="primary" style="width:100%;margin-top:12px" onclick="loginAdmin()">Ouvrir l'espace</button>
+</div>
+<div id="adminContent" class="hidden">
+<div class="panel">
+<div class="row" style="justify-content:space-between;align-items:center"><h2>Gestion des candidats</h2><button class="danger" onclick="logoutAdmin()">Fermer la session</button></div>
+<p class="muted">Ajoute les candidats et vérifie les scores enregistrés sur cet appareil.</p>
+<form id="babyForm">
+<label>Nom et prénom du bébé</label><input id="babyName" maxlength="70" required placeholder="Ex. : Grâce Aïcha">
+<label>Nom de la famille</label><input id="family" maxlength="70" required placeholder="Ex. : Famille KOUASSI">
+<label>Âge</label><select id="age" required><option value="">Choisir</option><option>1 an</option><option>1 an et demi</option><option>2 ans</option><option>Autre</option></select>
+<label>Catégorie</label><select id="gender"><option>Fille</option><option>Garçon</option></select>
+<label>Photo du bébé</label><input type="file" id="photo" accept="image/*" required>
+<img id="preview" class="preview" alt="Aperçu de la photo">
+<button class="primary" style="width:100%;margin-top:15px">Ajouter le candidat</button>
+</form></div>
+<div class="panel"><h3>Liste et contrôle des candidats</h3><div id="adminList"></div>
+<div class="row" style="margin-top:14px"><button class="gold" onclick="exportCSV()">Exporter les scores (CSV)</button><button class="danger" onclick="clearAll()">Effacer les données de cet appareil</button></div></div>
+</div></section>
+</main>
+<div id="voteModal" class="modal hidden"><div class="modalbox">
+<h3>Voter pour <span id="voteName"></span></h3><p><b>1 vote = 500 FCFA</b></p>
+<p class="muted">Choisis ton moyen de paiement. Le paiement doit être confirmé par le prestataire avant l'ajout du point.</p>
+<div class="row"><button class="gold" onclick="startPayment('MTN Mobile Money')">MTN MoMo</button><button class="gold" onclick="startPayment('Moov Money')">Moov Money</button></div>
+<button class="gold" style="width:100%;margin-top:9px" onclick="startPayment('Celtiis Cash')">Celtiis Cash (si disponible)</button>
+<p class="muted small">La connexion réelle aux moyens de paiement nécessite un compte marchand et un serveur sécurisé. Cette maquette ne débite aucun compte et n'ajoute aucun point.</p>
+<button class="danger" style="width:100%" onclick="closeVote()">Annuler</button>
+</div></div>
+<footer>Baby Boss · Maquette de plateforme de vote</footer>
+<script>
+const STORAGE='babyboss_v2_candidates';
+const ADMIN_PIN='2468'; // À remplacer avant toute diffusion ; protection locale uniquement.
+let people=[];let activeId=null;let selectedPhoto='';
+try{people=JSON.parse(localStorage.getItem(STORAGE)||'[]')}catch(e){people=[]}
+function save(){localStorage.setItem(STORAGE,JSON.stringify(people))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showCategory(g){document.getElementById('public').classList.remove('hidden');document.getElementById('admin').classList.add('hidden');['tabGirls','tabBoys','tabAdmin'].forEach(x=>document.getElementById(x).classList.remove('active'));document.getElementById(g==='Fille'?'tabGirls':'tabBoys').classList.add('active');document.getElementById('catTitle').textContent='Catégorie '+(g==='Fille'?'Filles':'Garçons');render(g)}
+function showAdmin(){document.getElementById('public').classList.add('hidden');document.getElementById('admin').classList.remove('hidden');['tabGirls','tabBoys','tabAdmin'].forEach(x=>document.getElementById(x).classList.remove('active'));document.getElementById('tabAdmin').classList.add('active')}
+function render(g){let el=document.getElementById('cards');el.innerHTML='';let list=people.filter(p=>p.gender===g).sort((a,b)=>b.votes-a.votes);if(!list.length){el.innerHTML='<div class="empty">Aucun candidat inscrit pour le moment.</div>';return}
+list.forEach(p=>{let c=document.createElement('article');c.className='card';let img=document.createElement('img');img.src=p.photo;img.alt='Photo de '+p.name;let d=document.createElement('div');d.className='info';d.innerHTML='<h3>'+esc(p.name)+'</h3><div class="muted">'+esc(p.family)+'</div><div class="muted">Âge : '+esc(p.age)+'</div><div class="score">⭐ '+p.votes+' point(s)</div><button class="vote">VOTER — 500 FCFA</button>';d.querySelector('button').onclick=()=>openVote(p.id);c.append(img,d);el.append(c)})}
+function loginAdmin(){if(document.getElementById('pin').value===ADMIN_PIN){document.getElementById('login').classList.add('hidden');document.getElementById('adminContent').classList.remove('hidden');renderAdmin()}else alert('Code incorrect.')}
+function logoutAdmin(){document.getElementById('login').classList.remove('hidden');document.getElementById('adminContent').classList.add('hidden');document.getElementById('pin').value=''}
+function renderAdmin(){let el=document.getElementById('adminList');el.innerHTML='';if(!people.length){el.innerHTML='<p class="muted">Aucun candidat enregistré.</p>';return}people.forEach(p=>{let d=document.createElement('div');d.className='adminline';d.innerHTML='<div style="display:flex;align-items:center;gap:9px"><img src="'+p.photo+'"><div><b>'+esc(p.name)+'</b><div class="muted">'+esc(p.family)+' · '+esc(p.gender)+'</div></div></div><div><b>'+p.votes+' point(s)</b> <button class="danger" onclick="deleteBaby('+p.id+')">Supprimer</button></div>';el.append(d)})}
+document.getElementById('photo').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){alert('Choisis une image.');return}let r=new FileReader();r.onload=()=>{selectedPhoto=r.result;let im=document.getElementById('preview');im.src=selectedPhoto;im.style.display='block'};r.readAsDataURL(f)});
+document.getElementById('babyForm').addEventListener('submit',e=>{e.preventDefault();if(!selectedPhoto)return alert('Ajoute une photo.');let p={id:Date.now(),name:document.getElementById('babyName').value.trim(),family:document.getElementById('family').value.trim(),age:document.getElementById('age').value,gender:document.getElementById('gender').value,photo:selectedPhoto,votes:0};people.push(p);try{save()}catch(err){people.pop();alert('Photo trop volumineuse. Choisis une image plus légère.');return}e.target.reset();selectedPhoto='';document.getElementById('preview').style.display='none';renderAdmin();alert('Candidat ajouté sur cet appareil.')});
+function deleteBaby(id){if(confirm('Supprimer ce candidat de cet appareil ?')){people=people.filter(p=>p.id!==id);save();renderAdmin()}}
+function clearAll(){if(confirm('Effacer tous les candidats et scores de cet appareil ?')){people=[];save();renderAdmin();render('Fille')}}
+function openVote(id){activeId=id;let p=people.find(x=>x.id===id);document.getElementById('voteName').textContent=p?p.name:'';document.getElementById('voteModal').classList.remove('hidden')}
+function closeVote(){document.getElementById('voteModal').classList.add('hidden');activeId=null}
+function startPayment(provider){alert('Paiement '+provider+' : cette maquette n’est pas encore connectée à un compte marchand. Aucun paiement n’a été effectué et aucun point n’a été ajouté. Pour activer les votes réels, il faudra intégrer le prestataire avec un serveur qui vérifie la confirmation du paiement.');}
+function exportCSV(){let rows=[['Nom','Famille','Âge','Catégorie','Points'],...people.map(p=>[p.name,p.family,p.age,p.gender,p.votes])];let csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='baby-boss-scores.csv';a.click();URL.revokeObjectURL(a.href)}
+showCategory('Fille');
+</script></body></html>
